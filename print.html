@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>طباعة ملف المريض</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Tajawal', sans-serif;
+    background: white;
+    color: #000;
+    margin: 0;
+    padding: 40px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+.header img {
+    width: 70px;
+    border-radius: 8px;
+}
+
+.section {
+    margin-bottom: 25px;
+}
+
+.section-title {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    border-right: 5px solid #06b6d4;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.item span {
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+table th, table td {
+    border: 1px solid #ccc;
+    padding: 6px;
+    text-align: right;
+}
+
+.footer {
+    margin-top: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.signature {
+    text-align: center;
+}
+
+@media print {
+    body { padding: 0 }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div>
+        <h2>د. محمد نبيل محمد</h2>
+        <p>أخصائي جراحة الفم والأسنان</p>
+    </div>
+    <img src="n1.jpg">
+</div>
+
+<div id="content"></div>
+
+<div class="footer">
+    <div class="signature">
+        <div>توقيع الطبيب</div>
+        <div style="margin-top:40px;border-top:1px solid #000">د. محمد نبيل</div>
+    </div>
+    <small>تم الطباعة من نظام إدارة العيادة</small>
+</div>
+
+<script>
+const data = JSON.parse(localStorage.getItem('printPatient'));
+if(!data) {
+    document.body.innerHTML = '<h3>لا توجد بيانات للطباعة</h3>';
+    throw '';
+}
+
+const { patient, appointments, payments, totalPaid, remaining, printDate } = data;
+
+document.getElementById('content').innerHTML = `
+<div class="section">
+<div class="section-title">البيانات الشخصية</div>
+<div class="grid">
+<div class="item"><span>الاسم:</span> ${patient.name}</div>
+<div class="item"><span>الهاتف:</span> ${patient.phone}</div>
+<div class="item"><span>العمر:</span> ${patient.age}</div>
+<div class="item"><span>الجنس:</span> ${patient.gender}</div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">البيانات الطبية</div>
+<p><b>الشكوى:</b> ${patient.complaint || '—'}</p>
+<p><b>الخطة:</b> ${patient.plan || '—'}</p>
+</div>
+
+<div class="section">
+<div class="section-title">المواعيد</div>
+<table>
+<tr><th>التاريخ</th><th>الوقت</th><th>النوع</th><th>الحالة</th></tr>
+${appointments.map(a=>`
+<tr>
+<td>${a.date}</td>
+<td>${a.time}</td>
+<td>${a.type}</td>
+<td>${a.status}</td>
+</tr>
+`).join('')}
+</table>
+</div>
+
+<div class="section">
+<div class="section-title">الملخص المالي</div>
+<p><b>التكلفة:</b> ${patient.cost} ج.م</p>
+<p><b>المدفوع:</b> ${totalPaid} ج.م</p>
+<p><b>المتبقي:</b> ${remaining} ج.م</p>
+</div>
+`;
+
+setTimeout(()=>window.print(), 500);
+</script>
+
+</body>
+</html>
